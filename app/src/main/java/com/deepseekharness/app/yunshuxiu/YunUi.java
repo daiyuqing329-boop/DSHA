@@ -18,7 +18,18 @@ final class YunUi {
     return Math.round(value * context.getResources().getDisplayMetrics().density);
   }
 
+  static final int PAGE_BACKGROUND = 0xFFF4F6F1;
+  static final int CARD_BACKGROUND = 0xFFFFFDF8;
+  static final int PRIMARY_TEXT = 0xFF14343A;
+  static final int SECONDARY_TEXT = 0xFF5C706C;
+  static final int MUTED_TEXT = 0xFF7C8D88;
+  static final int LINE = 0x14244B43;
+
   static int color(Context context, int id) {
+    if (id == R.color.shell_text) return PRIMARY_TEXT;
+    if (id == R.color.shell_text_secondary) return SECONDARY_TEXT;
+    if (id == R.color.shell_text_muted) return MUTED_TEXT;
+    if (id == R.color.shell_line) return LINE;
     return context.getColor(id);
   }
 
@@ -53,8 +64,8 @@ final class YunUi {
   }
 
   static GradientDrawable card(Context context) {
-    GradientDrawable drawable = round(color(context, R.color.shell_surface), 22, context);
-    drawable.setStroke(dp(context, 1), color(context, R.color.shell_line));
+    GradientDrawable drawable = round(CARD_BACKGROUND, 22, context);
+    drawable.setStroke(dp(context, 1), LINE);
     return drawable;
   }
 
