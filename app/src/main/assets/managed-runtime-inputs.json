@@ -520,6 +520,21 @@
       "asset": "builtin-plugins/dsh-fs-search-scope/lib/index.js",
       "target": "root/dsha-fs-search-scope/lib/index.js",
       "executable": false
+    },
+    {
+      "asset": "builtin-plugins/dsh-yunshuxiu-chat/package.json",
+      "target": "root/dsha-yunshuxiu-chat/package.json",
+      "executable": false
+    },
+    {
+      "asset": "builtin-plugins/dsh-yunshuxiu-chat/cordis.patch.yml",
+      "target": "root/dsha-yunshuxiu-chat/cordis.patch.yml",
+      "executable": false
+    },
+    {
+      "asset": "builtin-plugins/dsh-yunshuxiu-chat/lib/index.js",
+      "target": "root/dsha-yunshuxiu-chat/lib/index.js",
+      "executable": false
     }
   ],
   "assetFiles": [

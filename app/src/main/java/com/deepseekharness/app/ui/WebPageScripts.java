@@ -28,6 +28,8 @@ public final class WebPageScripts {
         + "\n"
         + read(context, "web-integration/compat.js")
         + "\n"
+        + yunshuxiuAppearance(context)
+        + "\n"
         + read(context, "web-integration/files.js")
         + "\n"
         + read(context, "bridge-token-compat.cjs")
@@ -64,6 +66,16 @@ public final class WebPageScripts {
         + id
         + "';window.dispatchEvent(new CustomEvent('dsha-language'));"
         + "if(!window.__dshaLanguageSelectionBound){window.__dshaLanguageSelectionBound=true;window.addEventListener('dsha-language-selected',e=>{if(['zh','zh-Hant','en','ru','ja','ko','ar','pt','la','fr'].includes(e.detail))window.DshaLanguage?.postMessage(e.detail);});}";
+  }
+
+  /** 云舒袖视觉覆盖以 style 注入，不依赖 guest 插件构建或 CDN。 */
+  private static String yunshuxiuAppearance(Context context) {
+    String css = read(context, "web-integration/yunshuxiu-chat.css")
+        .replace("</style", "<\\/style");
+    return "(function(){try{var style=document.createElement('style');"
+        + "style.id='yunshuxiu-chat-appearance';style.textContent="
+        + org.json.JSONObject.quote(css)
+        + ";document.documentElement.appendChild(style);}catch(_){}})();";
   }
 
   private static String read(Context context, String path) {

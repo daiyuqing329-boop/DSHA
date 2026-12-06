@@ -1,22 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 顺序按**使用频率**排，不按功能分类：
-     启动（每次都点）→ 插件（常逛）→ 设置（偶尔）→ 终端（排查时才用）。
-     原顺序把终端放第二位，是按「技术栈层次」排的，但那不是用户的动线。 -->
+<!-- 云舒袖：聊天 · 角色 · 市场 · 我的。插件和运行维护收进「我的」。 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_launch"
-        android:icon="@drawable/ic_launch"
-        android:title="@string/ui_m0005" />
+        android:icon="@drawable/ic_yxs_chat"
+        android:title="聊天" />
     <item
-        android:id="@+id/nav_plugins"
-        android:icon="@drawable/ic_plugins"
-        android:title="@string/ui_m0016" />
+        android:id="@+id/nav_roles"
+        android:icon="@drawable/ic_yxs_role"
+        android:title="角色" />
+    <item
+        android:id="@+id/nav_market"
+        android:icon="@drawable/ic_yxs_market"
+        android:title="市场" />
     <item
         android:id="@+id/nav_settings"
-        android:icon="@drawable/ic_settings"
-        android:title="@string/ui_m0023" />
-    <item
-        android:id="@+id/nav_terminal"
-        android:icon="@drawable/ic_terminal"
-        android:title="@string/ui_m0021" />
+        android:icon="@drawable/ic_yxs_more"
+        android:title="我的" />
 </menu>

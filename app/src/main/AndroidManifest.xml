@@ -182,6 +182,12 @@
 
         <!-- 首次引导（欢迎 → 用途 → 授权 → 完成）；旋转与分屏走正常重建，步骤与用途在实例状态中保留。 -->
         <activity
+            android:name=".yunshuxiu.CharacterEditorActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.DeepseekHarness"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.OnboardingActivity"
             android:exported="false"
             android:theme="@style/Theme.DeepseekHarness" />

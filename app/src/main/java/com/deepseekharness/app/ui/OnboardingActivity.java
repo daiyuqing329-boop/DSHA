@@ -70,7 +70,7 @@ public final class OnboardingActivity extends AppCompatActivity {
   private String renderedKey = "";
 
   /** 本实例是否已显示过任一步骤，以及是否来自旋转 / 分屏重建：决定是否播放入场动效。 */
-  private boolean shownOnce, recreated;
+  private boolean shownOnce, recreated, autoEnteredMain;
 
   private final OnBackPressedCallback backStep =
       new OnBackPressedCallback(false) {
@@ -98,7 +98,7 @@ public final class OnboardingActivity extends AppCompatActivity {
     recreated = saved != null;
     if (saved != null) step = clamp(saved.getInt(STATE_STEP, WELCOME));
     else if (config.isWelcomed() || deployStarted())
-      step = clamp(prefs().getInt(KEY_STEP, config.isWelcomed() ? FINISH : GOALS));
+      step = environmentReady() || config.isWelcomed() ? FINISH : WELCOME;
     // 没有在引导里开始过部署时不能越过第 1 步（进程被清后由偏好恢复到原步骤）。
     if (!config.isWelcomed() && !deployStarted()) step = WELCOME;
     getOnBackPressedDispatcher().addCallback(this, backStep);
@@ -143,7 +143,7 @@ public final class OnboardingActivity extends AppCompatActivity {
     back = backButton();
     left.addView(
         back, new FrameLayout.LayoutParams(kit.dp(48), kit.dp(48), Gravity.CENTER_VERTICAL));
-    TextView name = kit.bold("DSHA", 18, R.color.shell_text);
+    TextView name = kit.bold("云舒袖", 18, R.color.shell_text);
     name.setPadding(kit.dp(10), 0, 0, 0);
     brand = name;
     if (!wide) left.addView(brand, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL));
@@ -216,7 +216,7 @@ public final class OnboardingActivity extends AppCompatActivity {
     LinearLayout side = kit.column();
     side.setPadding(kit.dp(18), kit.dp(compact ? 14 : 22), kit.dp(18), kit.dp(18));
     int gap = compact ? 12 : 18;
-    side.addView(kit.bold("DSHA", 22, R.color.shell_text));
+    side.addView(kit.bold("云舒袖", 22, R.color.shell_text));
     sideCounter = kit.text("", 12.5f, R.color.shell_text_muted);
     kit.add(side, sideCounter, 4);
     stepList = kit.column();
@@ -258,7 +258,7 @@ public final class OnboardingActivity extends AppCompatActivity {
       case PERMS:
         return UiText.choose("授权", "Permissions");
       default:
-        return UiText.choose("完成", "Finish");
+        return UiText.choose("准备", "Setup");
     }
   }
 
@@ -315,16 +315,14 @@ public final class OnboardingActivity extends AppCompatActivity {
     boolean wide = kit.wide();
     back.setVisibility(step > WELCOME ? View.VISIBLE : wide ? View.INVISIBLE : View.GONE);
     if (!wide) brand.setVisibility(step == WELCOME ? View.VISIBLE : View.GONE);
-    counter.setText((step + 1) + " / " + STEPS);
-    counter.setContentDescription(
-        String.format(
-            Locale.ROOT, UiText.choose("第 %1$d 步，共 %2$d 步", "Step %1$d of %2$d"), step + 1, STEPS));
+    counter.setText(step == WELCOME ? "" : "准备中");
+    counter.setContentDescription(step == WELCOME ? "云舒袖" : "正在准备聊天环境");
     if (stepsBar != null) {
       stepsBar.removeAllViews();
-      for (int i = 0; i < STEPS; i++) {
+      for (int i = 0; i < 2; i++) {
         View segment = new View(this);
         segment.setBackgroundResource(
-            i <= step ? R.drawable.bg_onb_seg_done : R.drawable.bg_onb_seg_todo);
+            i <= Math.min(1, step) ? R.drawable.bg_onb_seg_done : R.drawable.bg_onb_seg_todo);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, kit.dp(3), 1);
         if (i > 0) p.leftMargin = kit.dp(4);
         stepsBar.addView(segment, p);
@@ -333,15 +331,11 @@ public final class OnboardingActivity extends AppCompatActivity {
     }
     if (stepList != null) {
       stepList.removeAllViews();
-      for (int i = 0; i < STEPS; i++) kit.add(stepList, stepRow(i), i == 0 ? 0 : 3);
+      kit.add(stepList, stepRow(WELCOME), 0);
+      kit.add(stepList, stepRow(FINISH), 3);
       if (stepList.getChildAt(step) instanceof android.view.ViewGroup row)
         OnboardingMotion.pop(row.getChildAt(0), motion);
-      sideCounter.setText(
-          String.format(
-              Locale.ROOT,
-              UiText.choose("首次引导 · %1$d / %2$d", "Setup · %1$d / %2$d"),
-              step + 1,
-              STEPS));
+      sideCounter.setText(UiText.choose("初次见面，请多关照", "Welcome to Yunshuxiu"));
     }
   }
 
@@ -622,7 +616,8 @@ public final class OnboardingActivity extends AppCompatActivity {
   }
 
   static int clamp(int value) {
-    return Math.max(WELCOME, Math.min(FINISH, value));
+    // 云舒袖只有两屏：欢迎与准备。旧版本保存的用途/授权步骤统一并入准备页。
+    return value == WELCOME ? WELCOME : FINISH;
   }
 
   /** 内容最大宽度（680dp / 授权页 980dp）并水平居中的纵向容器。 */
@@ -680,12 +675,12 @@ public final class OnboardingActivity extends AppCompatActivity {
   }
 
   private void buildWelcome() {
-    content.addView(kit.eyebrow(getString(R.string.welcome_eyebrow0)));
+    content.addView(kit.eyebrow("云舒袖 · 角色扮演与陪伴"));
     kit.add(
         content,
-        kit.heading(getString(R.string.ui2_welcome_title0), true),
+        kit.heading("从此刻起，自在对话", true),
         kit.shortScreen() ? 6 : 12);
-    kit.add(content, kit.lead(getString(R.string.ui2_welcome_lead0)), 10);
+    kit.add(content, kit.lead("选择一位伙伴，或创造属于你的角色。聊天、分享图片，让每一次交流都有回应。"), 10);
     TextView badge =
         kit.bold(
             getString(
@@ -703,10 +698,12 @@ public final class OnboardingActivity extends AppCompatActivity {
     boolean blocked = support.blocksDeploy();
     boolean warn = support.gate == DeviceSupportReport.Gate.RISK;
     boolean advise = support.gate == DeviceSupportReport.Gate.ADVISE;
-    kit.add(
-        content, kit.section(UiText.choose("部署前检查", "Pre-deployment check")), kit.wide() ? 22 : 16);
-    if (kit.wide()) kit.add(content, checkGrid(blocked, warn, advise), 8);
-    else kit.add(content, checkSummary(blocked, warn, advise), 8);
+    if (blocked || warn || advise) {
+      kit.add(
+          content, kit.section(UiText.choose("运行检查", "Compatibility")), kit.wide() ? 22 : 16);
+      if (kit.wide()) kit.add(content, checkGrid(blocked, warn, advise), 8);
+      else kit.add(content, checkSummary(blocked, warn, advise), 8);
+    }
     if (blocked) kit.add(content, kit.hint(support.hint(), OnboardingKit.Tone.BAD), 12);
     else if (warn || advise)
       kit.add(content, kit.hint(support.hint(), OnboardingKit.Tone.WARN), 12);
@@ -732,8 +729,8 @@ public final class OnboardingActivity extends AppCompatActivity {
                   "Ubuntu and runtime components are deployed to the app’s private storage in the background, so you can keep going."),
               OnboardingKit.Tone.ACCENT),
           14);
-    if (kit.wide()) kit.add(content, dataRow(), 14);
-    if (kit.wide()) kit.add(content, kit.fine(getString(R.string.ui2_online_notice)), 14);
+    if (kit.wide()) kit.add(content, kit.fine("云舒袖由泓枝昭网络科技工作室出品 · 聊天服务需要联网"), 14);
+    else kit.add(content, kit.fine("泓枝昭网络科技工作室 · 聊天服务需要联网"), 14);
     android.widget.Button primary;
     android.widget.Button extra = null;
     if (blocked) {
@@ -747,7 +744,7 @@ public final class OnboardingActivity extends AppCompatActivity {
               UiText.choose("继续", "Continue"),
               v -> {
                 markDeployStarted();
-                show(GOALS);
+                show(FINISH);
               });
     else primary = kit.primary(UiText.choose("开始部署", "Start deployment"), v -> startDeploy());
     if (support.openWebViewSettings)
@@ -758,14 +755,7 @@ public final class OnboardingActivity extends AppCompatActivity {
                 if (!DeviceSupportProbe.openWebViewSettings(this, support))
                   toast(UiText.choose("打不开系统 WebView 设置。", "Could not open WebView settings."));
               });
-    android.widget.Button copy =
-        kit.ghost(
-            UiText.choose("复制给支持", "Copy for support"),
-            v -> {
-              DeviceSupportProbe.copy(this, support);
-              toast(UiText.choose("已复制本机环境摘要。", "Copied the device summary."));
-            });
-    footer.addView(kit.buttonBar(primary, extra, copy), OnboardingKit.matchWrap());
+    footer.addView(kit.buttonBar(primary, extra), OnboardingKit.matchWrap());
   }
 
   /** 三个功能点：正文足够宽时三列并排（图标在上），否则纵向列表。 */
@@ -773,15 +763,15 @@ public final class OnboardingActivity extends AppCompatActivity {
     boolean columns = contentWidthDp(680) >= 620;
     LinearLayout list = columns ? kit.row() : kit.column();
     if (columns) list.setGravity(Gravity.TOP);
-    int[] icons = {R.drawable.ic_onb_chat, R.drawable.ic_terminal, R.drawable.ic_onb_grid};
-    int[] titles = {R.string.ui2_w1_0, R.string.ui2_w1_1, R.string.ui2_w1_2};
-    int[] subs = {R.string.ui2_ws1_0, R.string.ui2_ws1_1, R.string.ui2_ws1_2};
+    int[] icons = {R.drawable.ic_onb_chat, R.drawable.ic_transfer_image, R.drawable.ic_onb_grid};
+    String[] titles = {"角色陪伴", "图片交流", "自由扩展"};
+    String[] subs = {"选择或创造你的伙伴", "分享图片，一起看见更多", "插件能力可在设置中管理"};
     for (int i = 0; i < icons.length; i++) {
       LinearLayout item = columns ? kit.column() : kit.row();
       item.addView(kit.iconBox(icons[i], false, 38, 19));
       LinearLayout words = kit.column();
-      words.addView(kit.bold(getString(titles[i]), 15, R.color.shell_text));
-      kit.add(words, kit.text(getString(subs[i]), 12.5f, R.color.shell_text_muted), 3);
+      words.addView(kit.bold(titles[i], 15, R.color.shell_text));
+      kit.add(words, kit.text(subs[i], 12.5f, R.color.shell_text_muted), 3);
       LinearLayout.LayoutParams wp =
           columns ? OnboardingKit.matchWrap() : new LinearLayout.LayoutParams(0, -2, 1);
       if (columns) wp.topMargin = kit.dp(8);
@@ -1042,7 +1032,7 @@ public final class OnboardingActivity extends AppCompatActivity {
           UiText.choose(
               "部署没有重新启动：可能已在进行或已尝试过。可在第 4 步查看结果。",
               "Deployment was not restarted: it may already be running or was attempted. Check step 4 for the result."));
-    show(GOALS);
+    show(FINISH);
   }
 
   // ---------------------------------------------------------------- 第 2 步：用途
@@ -1307,15 +1297,28 @@ public final class OnboardingActivity extends AppCompatActivity {
         lead = UiText.choose("回到第 1 步开始部署。", "Go back to step 1 to start deployment.");
         detail = "";
     }
-    content.addView(kit.eyebrow(UiText.choose("第 4 步 · 完成", "Step 4 · Finish")));
-    kit.add(content, kit.heading(title, false), 10);
-    // 首屏只留 ≤5 字状态词，原因/影响/下一步点开 ⓘ（审计 A-06 + 基准 ⑩⑬）。
-    TextView leadView = kit.lead(lead);
+    boolean healthy = state == F_RUNNING || state == F_READY || state == F_PENDING;
+    content.addView(kit.eyebrow("云舒袖 · 初次准备"));
+    kit.add(content, kit.heading(state == F_READY ? "准备好了" : "正在准备聊天环境", false), 10);
+    TextView leadView = kit.lead(state == F_RUNNING ? "首次启动需要解压运行组件，请稍候。" : lead);
     if (!detail.isEmpty()) InfoHint.bind(leadView, title, lead, detail);
     kit.add(content, leadView, 8);
-    kit.add(content, runtimeCard(state), 18);
-    kit.add(content, grantsCard(), 12);
+    if (healthy) {
+      if (deploy.phase != DeployStages.Phase.IDLE && deploy.total() > 0)
+        kit.add(content, kit.segmentBar(deploy), 14);
+      kit.add(content, kit.fine("准备过程中可以保持在当前页面；完成后会自动进入云舒袖。"), 14);
+    } else {
+      kit.add(content, runtimeCard(state), 18);
+    }
     buildFinishFooter(state);
+    if (state == F_READY && !autoEnteredMain) {
+      autoEnteredMain = true;
+      ui.postDelayed(
+          () -> {
+            if (!isFinishing() && !isDestroyed() && finishState() == F_READY) enterMain();
+          },
+          650);
+    }
   }
 
   /**
@@ -1356,6 +1359,10 @@ public final class OnboardingActivity extends AppCompatActivity {
     compact.copy().setOnClickListener(v -> copySupport());
     compact.emergency().setOnClickListener(v -> openRecovery());
     compact.render(model, deploy, label, true);
+    boolean healthy = state == F_RUNNING || state == F_READY || state == F_PENDING;
+    compact.logs().setVisibility(healthy ? View.GONE : View.VISIBLE);
+    compact.copy().setVisibility(healthy ? View.GONE : View.VISIBLE);
+    compact.emergency().setVisibility(healthy ? View.GONE : View.VISIBLE);
     footer.addView(bar, OnboardingKit.matchWrap());
   }
 

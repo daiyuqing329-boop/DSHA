@@ -1,0 +1,150 @@
+# 云舒袖 · 纯聊天产品补丁层
+#
+# 本文件由内置插件 dsh-yunshuxiu-chat 通过 package.json 的 dsh.bundle.patch 声明，
+# 在 @deepseek-ai/dsh-base 与 @deepseek-ai/dsh-web-app（及其 presets）之后应用，
+# 因此可以覆盖官方默认值：人设、默认模型、默认预设。
+#
+# 产品定位：前台只做聊天、识图与角色陪伴。AI 不持有终端、文件、命令、
+# 浏览器、子代理等工具；完整插件市场和管理界面仅由用户在「我的 → 插件管理」使用。
+# 出品方：泓枝昭网络科技工作室
+
+# ── 1. 纯聊天裁剪：关闭全部工具与工作区/插件 UI ────────────────────────────
+# 说明：保留 tools 注册表及 session/commands/subagent 等基础设施服务（聊天主链路
+# 依赖它们），只关闭具体工具插件。webapp 层本已在根级禁用这些工具，这里再次
+# 显式声明，防止任何预设/迁移重新打开；旧预设全部禁用后，预设作用域内的工具
+# 也不会加载。
+- id: tool-working-directory
+  disabled: true
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: tool-todo
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: tool-schedule
+  disabled: true
+- id: tool-ask-user
+  disabled: true
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-minimal
+  disabled: true
+- id: preset-cordis
+  disabled: true
+# 插件宿主和市场保留给用户在设置中管理；只禁用 AI 可调用的插件管理工具。
+- id: tool-plugin-manager
+  disabled: true
+- id: hmr
+  disabled: true
+- id: ptc-runtime
+  disabled: true
+- id: mcp-resources
+  disabled: true
+- id: terminal-controller
+  disabled: true
+- id: workspace-files
+  disabled: true
+- id: directory-picker
+  disabled: true
+- id: open-in-app
+  disabled: true
+- id: workspace-changes
+  disabled: true
+- id: cordis-host-runner
+  disabled: true
+- id: cordis-inspect-providers
+  disabled: true
+- id: cordis-client-runner
+  disabled: true
+- id: ui-cordis
+  disabled: true
+# 插件管理 UI 保留，但从原生「我的」进入；不在聊天主导航露出。
+# entry-customization 会改变导航和入口，角色扮演产品不需要。
+- id: entry-customization
+  disabled: true
+- id: ui-sidebar-terminal
+  disabled: true
+- id: ui-sidebar-files
+  disabled: true
+- id: ui-open-in-app
+  disabled: true
+- id: ui-deliverables
+  disabled: true
+# 文件右键动作会调用 workspaceFiles，纯聊天形态下同样关闭。
+- id: ui-file-actions
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+
+# ── 2. 默认会话预设：云舒袖（只有人设与时间上下文，没有任何工具）────────
+- id: agent-preset-registry
+  config:
+    default: yunshuxiu
+
+# ── 3. 部署级人设留空：云舒袖人设由默认预设的 persona 行提供，避免重复 ─────
+- id: system-prompt
+  config:
+    personaPrefix: ''
+
+# ── 4. 模型路由：OFM 聚合网关（Anthropic Messages 协议）──────────────────
+# baseURL 已含 /v1；适配器不会重复追加，实际请求为 {baseURL}/messages。
+- id: llm-deepseek
+  config:
+    apiKeyEnv: DEEPSEEK_API_KEY
+    baseURL: 'https://ayclub.online/v1'
+    reasoningEffort: high
+    models:
+      - id: kilo-auto/free
+        name: 云舒袖 · 标准
+        contextWindow: 200000
+        maxTokens: 8192
+      - id: openrouter/free
+        name: 云舒袖 · 轻量
+        contextWindow: 128000
+        maxTokens: 8192
+
+- id: agent-default-model
+  config:
+    provider: deepseek-official
+    model: kilo-auto/free
+
+# ── 5. 注册云舒袖预设（仅人设 + 时间上下文 + 会话压缩）───────────────────
+- insert:
+    - id: preset-yunshuxiu
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: yunshuxiu
+        order: 1
+        plugins:
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'

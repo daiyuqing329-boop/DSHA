@@ -57,4 +57,10 @@
     <color name="error_on">#FFFFFF</color>
     <!-- 状态色的浅底（用于状态条/标签背景，不刺眼） -->
     <color name="err_bg">#14C45A5A</color>
+
+    <!-- 云舒袖启动图标：墨青底、暖玉云纹、青绿袖线。 -->
+    <color name="dsha_launcher_background">#14343A</color>
+    <color name="yunshuxiu_ink">#14343A</color>
+    <color name="yunshuxiu_jade">#9FD8C6</color>
+    <color name="yunshuxiu_ivory">#F4ECD8</color>
 </resources>

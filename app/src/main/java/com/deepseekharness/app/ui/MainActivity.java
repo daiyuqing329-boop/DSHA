@@ -475,11 +475,11 @@ public class MainActivity extends AppCompatActivity {
         && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED))
       markNativeForeground();
     android.view.ViewGroup appBar = findViewById(R.id.app_bar);
-    // 顶栏只保留一个「+」气泡入口：下载记录、关于与启动页的检查/地址都收进气泡。
+    // 云舒袖主界面保持干净；下载与运行维护统一收入「我的」。
     android.view.View quickActionsAnchor = findViewById(R.id.btn_more);
-    quickActionsAnchor.setVisibility(android.view.View.VISIBLE);
-    quickActionsAnchor.setOnClickListener(this::toggleQuickActions);
+    quickActionsAnchor.setVisibility(android.view.View.GONE);
     installDeployCapsule(appBar, appBar.indexOfChild(quickActionsAnchor));
+    deployCapsule.setVisibility(android.view.View.GONE);
     android.view.View recovery = findViewById(R.id.environment_recovery_banner);
     recovery.setOnClickListener(
         v -> {
@@ -532,11 +532,6 @@ public class MainActivity extends AppCompatActivity {
           });
     nav.setOnItemSelectedListener(
         item -> {
-          if (item.getItemId() == R.id.nav_terminal) {
-            // 终端是导航动作：不切根页，也不把左栏/语境切到终端。
-            openTerminal();
-            return false; // 保留来源根页/子页及未保存草稿。
-          }
           // 切换前记下来源：只有「根页 → 另一根页」才用横向 tab 动效。
           int fromTab = tabOrder(nav.getSelectedItemId());
           int toTab = tabOrder(item.getItemId());
@@ -546,7 +541,6 @@ public class MainActivity extends AppCompatActivity {
                   && fromTab != toTab
                   && getSupportFragmentManager().getBackStackEntryCount() == 0
                   && getSupportFragmentManager().findFragmentById(R.id.fragment_container) != null;
-          // 根页真正切换后再同步：终端动作仍停在原根页。
           syncShellRail(item.getItemId());
           // 当前根页面再次点选时保留输入和滚动；从子页返回或外部打开插件仍执行导航。
           if (nav.getSelectedItemId() == item.getItemId()
@@ -564,28 +558,28 @@ public class MainActivity extends AppCompatActivity {
           Fragment f;
           int id = item.getItemId();
           if (id == R.id.nav_launch) {
-            f = new LaunchFragment();
-            if (pendingOpenWeb) {
-              Bundle args = new Bundle();
-              args.putBoolean(LaunchFragment.ARG_OPEN_WEB, pendingOpenWeb);
-              pendingOpenWeb = false;
-              f.setArguments(args);
-            }
+            f = new com.deepseekharness.app.yunshuxiu.ChatFragment();
+            Bundle chatArgs = new Bundle();
+            chatArgs.putBoolean(
+                com.deepseekharness.app.yunshuxiu.ChatFragment.ARG_AUTO_OPEN,
+                getIntent().getBooleanExtra(FirstRunWebStart.EXTRA, false));
+            f.setArguments(chatArgs);
+            pendingOpenWeb = false;
+            title.setText(R.string.app_name);
+          } else if (id == R.id.nav_roles) {
+            f = new com.deepseekharness.app.yunshuxiu.CharactersFragment();
+            title.setText(R.string.app_name);
+          } else if (id == R.id.nav_market) {
+            f = new com.deepseekharness.app.yunshuxiu.MarketFragment();
+            title.setText(R.string.app_name);
+          } else if (id == R.id.nav_settings) {
+            f = new com.deepseekharness.app.yunshuxiu.ProfileFragment();
             title.setText(R.string.app_name);
           } else if (id == R.id.nav_plugins) {
             f =
                 com.deepseekharness.app.core.EnvironmentAccess.needsRecovery(controller)
                     ? new EnvironmentRecoveryFragment()
                     : new PluginFragment();
-            if (getIntent().getBooleanExtra("open_plugins", false)) {
-              Bundle args = new Bundle();
-              args.putBoolean("show_installed", true);
-              f.setArguments(args);
-              getIntent().removeExtra("open_plugins");
-            }
-            title.setText(R.string.app_name);
-          } else if (id == R.id.nav_settings) {
-            f = new SettingsFragment();
             title.setText(R.string.app_name);
           } else {
             return false;
@@ -604,10 +598,19 @@ public class MainActivity extends AppCompatActivity {
     consumeOpenWeb(getIntent());
     boolean unresolved = controller != null && controller.hasUnresolvedWebSession();
     if (savedInstanceState == null || unresolved) {
-      nav.setSelectedItemId(
-          !unresolved && getIntent().getBooleanExtra("open_plugins", false)
-              ? R.id.nav_plugins
-              : R.id.nav_launch);
+      nav.setSelectedItemId(R.id.nav_launch);
+      if (!unresolved && getIntent().getBooleanExtra("open_plugins", false)) {
+        getIntent().removeExtra("open_plugins");
+        getSupportFragmentManager()
+            .beginTransaction()
+            .replace(
+                R.id.fragment_container,
+                com.deepseekharness.app.core.EnvironmentAccess.needsRecovery(controller)
+                    ? new EnvironmentRecoveryFragment()
+                    : new PluginFragment())
+            .addToBackStack("yunshuxiu-profile")
+            .commit();
+      }
     }
     // 入口检查确认旧运行实例后，才把已保存的旧终端页迁到唯一新宿主。
     Fragment restoredTerminal =
@@ -644,7 +647,7 @@ public class MainActivity extends AppCompatActivity {
       return;
     }
     Fragment shown = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
-    final LaunchFragment launch = shown instanceof LaunchFragment ? (LaunchFragment) shown : null;
+    final LaunchFragment launch = null;
     quickActions =
         QuickActionsBubble.show(
             this,
@@ -735,7 +738,9 @@ public class MainActivity extends AppCompatActivity {
     }
     boolean wasVisible = deployCapsule.getVisibility() == android.view.View.VISIBLE;
     deployCapsule.render(view);
-    if (view.visible() && !wasVisible) deployCapsule.announceForAccessibility(view.label());
+    deployCapsule.setVisibility(android.view.View.GONE);
+    if (view.visible() && !wasVisible && EnvironmentAccess.needsRecovery(controller))
+      deployCapsule.announceForAccessibility(view.label());
   }
 
   private void releaseGatedPages(boolean allowed) {
@@ -853,8 +858,15 @@ public class MainActivity extends AppCompatActivity {
       return;
     }
     BottomNavigationView nav = findViewById(R.id.bottom_nav);
-    if (nav != null && intent.getBooleanExtra("open_plugins", false))
-      nav.setSelectedItemId(R.id.nav_plugins);
+    if (nav != null && intent.getBooleanExtra("open_plugins", false)) {
+      intent.removeExtra("open_plugins");
+      nav.setSelectedItemId(R.id.nav_settings);
+      getSupportFragmentManager()
+          .beginTransaction()
+          .replace(R.id.fragment_container, new PluginFragment())
+          .addToBackStack("yunshuxiu-profile")
+          .commit();
+    }
     if (nav != null && intent.getBooleanExtra("open_launch", false)) {
       intent.removeExtra("open_launch");
       nav.setSelectedItemId(R.id.nav_launch);
@@ -935,10 +947,10 @@ public class MainActivity extends AppCompatActivity {
     // 启动恢复页「修改 Web 端口 / 重新输入 API Key」复用启动页原有的配置页入口，不另建页面。
     if (intent.getBooleanExtra("open_config", false)) {
       intent.removeExtra("open_config");
-      nav.setSelectedItemId(R.id.nav_launch);
+      nav.setSelectedItemId(R.id.nav_settings);
       UiMotion.page(this, getSupportFragmentManager().beginTransaction())
           .replace(R.id.fragment_container, new ConfigFragment())
-          .addToBackStack(null)
+          .addToBackStack("yunshuxiu-profile")
           .commit();
     }
     if (intent.getBooleanExtra(EXTRA_OPEN_DEVICE_GRANTS, false)) {
@@ -946,7 +958,7 @@ public class MainActivity extends AppCompatActivity {
       nav.setSelectedItemId(R.id.nav_settings);
       UiMotion.page(this, getSupportFragmentManager().beginTransaction())
           .replace(R.id.fragment_container, new DeviceGrantsFragment())
-          .addToBackStack("settings")
+          .addToBackStack("yunshuxiu-profile")
           .commit();
     }
     if (intent.getBooleanExtra("open_install", false)) {
@@ -956,7 +968,7 @@ public class MainActivity extends AppCompatActivity {
       if (SettingsPanes.twoPane(this)) return;
       UiMotion.page(this, getSupportFragmentManager().beginTransaction())
           .replace(R.id.fragment_container, new InstallFragment())
-          .addToBackStack("settings")
+          .addToBackStack("yunshuxiu-profile")
           .commit();
     }
   }
@@ -982,14 +994,13 @@ public class MainActivity extends AppCompatActivity {
       nav.setSelectedItemId(R.id.nav_launch);
       return;
     }
-    // 已经停在启动页（通知点击时 App 可能就在启动页）：不会触发监听器，
-    // 直接把意图交给当前这个 LaunchFragment；没有就等下次创建。
+    // 云舒袖聊天首页由自身轮询真实服务状态；通知只负责切回聊天页。
+    pendingOpenWeb = false;
     getSupportFragmentManager().executePendingTransactions();
     Fragment shown = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
-    // 已恢复的启动页也消费同一次明确请求。
-    if (shown instanceof LaunchFragment) {
-      pendingOpenWeb = false;
-      ((LaunchFragment) shown).requestAutoEnterWeb();
+    if (shown instanceof com.deepseekharness.app.yunshuxiu.ChatFragment
+        && !controller.getWebAuthUrl().isEmpty()) {
+      startActivity(WebPreviewActivity.intent(this, controller.getWebAuthUrl(), null));
     }
   }
 
@@ -1052,23 +1063,32 @@ public class MainActivity extends AppCompatActivity {
     if (shellRail != null) shellRail.setSelectedItemId(selectedId);
     TextView context = findViewById(R.id.app_context);
     if (context == null) return;
-    if (selectedId == R.id.nav_plugins)
-      context.setText(
-          com.deepseekharness.app.util.UiText.choose("扩展你的工作方式", "Extend how you work"));
+    if (selectedId == R.id.nav_roles)
+      context.setText(com.deepseekharness.app.util.UiText.choose("角色与陪伴", "Characters"));
+    else if (selectedId == R.id.nav_market)
+      context.setText(com.deepseekharness.app.util.UiText.choose("发现更多伙伴", "Character market"));
     else if (selectedId == R.id.nav_settings)
-      context.setText(
-          com.deepseekharness.app.util.UiText.choose("偏好与管理", "Preferences & management"));
-    else if (selectedId == R.id.nav_terminal)
-      context.setText(com.deepseekharness.app.util.UiText.choose("本机终端", "Local terminal"));
-    else context.setText(com.deepseekharness.app.util.UiText.choose("本机环境", "Local environment"));
+      context.setText(com.deepseekharness.app.util.UiText.choose("偏好、模型与扩展", "Preferences"));
+    else context.setText(com.deepseekharness.app.util.UiText.choose("此时此地，自在聊天", "Just talk"));
   }
 
   /** 根页在底栏中的左右顺序；终端等非根页返回 -1，不参与横向动效。 */
   private static int tabOrder(int itemId) {
     if (itemId == R.id.nav_launch) return 0;
-    if (itemId == R.id.nav_plugins) return 1;
-    if (itemId == R.id.nav_settings) return 2;
+    if (itemId == R.id.nav_roles) return 1;
+    if (itemId == R.id.nav_market) return 2;
+    if (itemId == R.id.nav_settings) return 3;
     return -1;
+  }
+
+  public void openCompanionChat() {
+    BottomNavigationView nav = findViewById(R.id.bottom_nav);
+    if (nav != null) nav.setSelectedItemId(R.id.nav_launch);
+  }
+
+  public void openCharacters() {
+    BottomNavigationView nav = findViewById(R.id.bottom_nav);
+    if (nav != null) nav.setSelectedItemId(R.id.nav_roles);
   }
 
   /**
@@ -1079,15 +1099,17 @@ public class MainActivity extends AppCompatActivity {
     TextView context = findViewById(R.id.app_context);
     if (context == null) return;
     if (shown instanceof PluginFragment || shown instanceof EnvironmentRecoveryFragment)
-      context.setText(
-          com.deepseekharness.app.util.UiText.choose("扩展你的工作方式", "Extend how you work"));
+      context.setText(com.deepseekharness.app.util.UiText.choose("插件与运行维护", "Plugins & runtime"));
     else if (shown instanceof PtyTerminalFragment || shown instanceof TerminalFragment)
-      context.setText(com.deepseekharness.app.util.UiText.choose("本机终端", "Local terminal"));
-    else if (shown instanceof LaunchFragment || shown == null)
-      context.setText(com.deepseekharness.app.util.UiText.choose("本机环境", "Local environment"));
+      context.setText(com.deepseekharness.app.util.UiText.choose("终端", "Terminal"));
+    else if (shown instanceof com.deepseekharness.app.yunshuxiu.CharactersFragment)
+      context.setText(com.deepseekharness.app.util.UiText.choose("角色与陪伴", "Characters"));
+    else if (shown instanceof com.deepseekharness.app.yunshuxiu.MarketFragment)
+      context.setText(com.deepseekharness.app.util.UiText.choose("发现更多伙伴", "Market"));
+    else if (shown instanceof com.deepseekharness.app.yunshuxiu.ProfileFragment)
+      context.setText(com.deepseekharness.app.util.UiText.choose("偏好、模型与扩展", "Preferences"));
     else
-      context.setText(
-          com.deepseekharness.app.util.UiText.choose("偏好与管理", "Preferences & management"));
+      context.setText(com.deepseekharness.app.util.UiText.choose("此时此地，自在聊天", "Just talk"));
   }
 
   /**

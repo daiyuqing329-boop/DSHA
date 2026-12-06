@@ -29,7 +29,7 @@ public final class ThemeActivity extends androidx.appcompat.app.AppCompatActivit
   private final java.util.Map<String, Tile> tiles = new java.util.LinkedHashMap<>();
   private float touchX = -1f, touchY = -1f;
 
-  static void open(Context context) {
+  public static void open(Context context) {
     context.startActivity(new Intent(context, ThemeActivity.class));
   }
 

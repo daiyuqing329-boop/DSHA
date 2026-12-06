@@ -1,0 +1,18 @@
+{
+  "name": "dsh-yunshuxiu-chat",
+  "description": "云舒袖内置产品插件：禁用 AI 的工作型工具，注入当前角色人设，并提供 OFM 聚合网关模型路由；插件管理仅由用户在设置中使用。",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}

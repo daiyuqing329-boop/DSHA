@@ -121,7 +121,7 @@ final class FirstRunWebStart {
     }
   }
 
-  static boolean enqueueVisible(
+  public static boolean enqueueVisible(
       androidx.fragment.app.FragmentActivity activity,
       boolean safe,
       boolean recover,

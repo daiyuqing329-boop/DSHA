@@ -427,7 +427,7 @@ public class HarnessService extends Service {
         if (nm != null)
           nm.notify(
               NOTIF_ID,
-              buildNotification(com.deepseekharness.app.util.UiText.text("DSHA 后台服务"), state));
+              buildNotification(com.deepseekharness.app.util.UiText.text("云舒袖后台服务"), state));
       } catch (RuntimeException ignored) {
       }
     }
@@ -652,8 +652,8 @@ public class HarnessService extends Service {
     Notification notification =
         buildNotification(
             preparing
-                ? com.deepseekharness.app.util.UiText.choose("DSHA 正在启动", "DSHA starting")
-                : com.deepseekharness.app.util.UiText.text("DSHA运行中"),
+                ? com.deepseekharness.app.util.UiText.choose("云舒袖正在启动", "Yunshuxiu starting")
+                : com.deepseekharness.app.util.UiText.text("云舒袖运行中"),
             preparing
                 ? com.deepseekharness.app.util.UiText.choose(
                     "正在建立后台保护并准备启动 Web", "Establishing protection and preparing Web startup")
@@ -684,10 +684,10 @@ public class HarnessService extends Service {
       NotificationChannel ch =
           new NotificationChannel(
               CHANNEL_ID,
-              com.deepseekharness.app.util.UiText.text("DSHA后台服务"),
+              com.deepseekharness.app.util.UiText.text("云舒袖后台服务"),
               NotificationManager.IMPORTANCE_LOW);
       ch.setDescription(
-          com.deepseekharness.app.util.UiText.text("保持 DeepSeek Harness Web UI 后台运行"));
+          com.deepseekharness.app.util.UiText.text("保持云舒袖对话服务在后台运行"));
       NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
       if (nm != null) nm.createNotificationChannel(ch);
     }

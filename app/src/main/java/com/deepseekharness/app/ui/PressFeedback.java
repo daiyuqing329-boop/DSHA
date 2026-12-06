@@ -41,7 +41,7 @@ final class PressFeedback {
   }
 
   /** 只给按钮补按压缩放：覆盖程序化按钮与 XML 页面新增按钮，不碰自定义触摸区。 */
-  static void attachButtons(View root) {
+  public static void attachButtons(View root) {
     if (root == null) return;
     if (root instanceof Button) {
       attach(root, Variant.BUTTON);

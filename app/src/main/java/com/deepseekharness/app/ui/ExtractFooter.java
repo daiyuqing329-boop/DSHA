@@ -265,7 +265,7 @@ final class ExtractFooter {
 
   private void renderEntry(MaintenanceFooterPolicy.Model model) {
     boolean primary = model.entry == MaintenanceFooterPolicy.Entry.PRIMARY;
-    String full = primary ? UiText.text("进入主界面") : UiText.text("进入受限主界面 · 查看日志与配置");
+    String full = primary ? UiText.text("开始聊天") : UiText.text("进入受限模式 · 查看日志与配置");
     enter.setText(primary || !sideBySide ? full : UiText.choose("进入受限主界面", "Limited interface"));
     enter.setContentDescription(full);
     switch (model.entry) {

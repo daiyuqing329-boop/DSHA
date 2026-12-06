@@ -80,6 +80,9 @@ DEFAULT_BUILTINS = tuple(row['name'] for row in _REGISTRY_ROWS)
 DEFAULT_DISABLED = tuple(row['name'] for row in _REGISTRY_ROWS if row.get('defaultDisabled') is True)
 OFFICIAL_BUNDLES = tuple(row['name'] for row in _OFFICIAL_ROWS)
 BUILTIN_DIRECTORIES = {row['name']: row['guestDirectory'] for row in _REGISTRY_ROWS}
+# 注册表是 internal 的唯一来源：插件清单与 official bundles 共用同一个字段。
+INTERNAL_PLUGINS = tuple(row['name'] for row in _REGISTRY_ROWS + _OFFICIAL_ROWS
+                         if row.get('internal') is True)
 
 PROFILE_PATCH_TEMPLATE = (
     "# Your patch layer for this dsh profile, applied after every bundle layer:\n"

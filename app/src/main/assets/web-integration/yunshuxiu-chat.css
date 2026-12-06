@@ -1,0 +1,67 @@
+/* 云舒袖：只做角色聊天与陪伴。选择器以语义属性为主，哈希类名只作补充。 */
+:root {
+  --yxs-ink: #14343a;
+  --yxs-jade: #1f5b52;
+  --yxs-jade-soft: #e7f0eb;
+  --yxs-ivory: #f7f4ec;
+}
+
+html,
+body {
+  background: var(--yxs-ivory) !important;
+  font-family: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 隐藏工作台的活动栏、文件/终端/插件等按钮；设置和会话返回保留。 */
+[aria-label="终端"],
+[aria-label="Terminal"],
+[title="终端"],
+[title="Terminal"],
+[aria-label="文件"],
+[aria-label="Files"],
+[title="文件"],
+[title="Files"],
+[aria-label="插件"],
+[aria-label="Plugins"],
+[title="插件"],
+[title="Plugins"],
+[aria-label="工作区"],
+[aria-label="Workspace"],
+[title="工作区"],
+[title="Workspace"],
+[aria-label="打开新的终端"],
+[aria-label="New terminal"],
+[aria-label="添加工作区"],
+[aria-label="Add workspace"] {
+  display: none !important;
+}
+
+/* 欢迎/空状态中的“写代码、终端、工作区”等工作型推荐卡片。 */
+button:has(> svg + span),
+a:has(> svg + span) {
+  /* 不做全局隐藏：现代 WebView 支持 :has，但过宽规则会误伤聊天操作。 */
+}
+
+/* 会话输入区更柔和；不改变布局结构，避免影响附件与发送。 */
+textarea,
+[contenteditable="true"] {
+  font-family: "Noto Sans CJK SC", "Source Han Sans SC", sans-serif !important;
+}
+
+textarea::placeholder {
+  color: #879995 !important;
+}
+
+/* 滚动条弱化。 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #b9cbc3 transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  html,
+  body {
+    background: #10262b !important;
+  }
+}

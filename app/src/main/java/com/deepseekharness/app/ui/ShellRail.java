@@ -36,10 +36,10 @@ public final class ShellRail extends LinearLayout {
   }
 
   private static final int[] ITEM_IDS = {
-    R.id.nav_launch, R.id.nav_plugins, R.id.nav_settings, R.id.nav_terminal
+    R.id.nav_launch, R.id.nav_roles, R.id.nav_market, R.id.nav_settings
   };
   private static final int[] ITEM_ICONS = {
-    R.drawable.ic_launch, R.drawable.ic_plugins, R.drawable.ic_settings, R.drawable.ic_terminal
+    R.drawable.ic_yxs_chat, R.drawable.ic_yxs_role, R.drawable.ic_yxs_market, R.drawable.ic_yxs_more
   };
 
   private final Map<Integer, View> items = new LinkedHashMap<>();
@@ -79,12 +79,7 @@ public final class ShellRail extends LinearLayout {
   }
 
   private void build(Context context) {
-    String[] titles = {
-      UiText.choose("启动", "Launch"),
-      UiText.choose("插件", "Plugins"),
-      UiText.choose("设置", "Settings"),
-      UiText.choose("终端", "Terminal")
-    };
+    String[] titles = {"聊天", "角色", "市场", "我的"};
     ScrollView scroll = new ScrollView(context);
     scroll.setFillViewport(true);
     scroll.setVerticalScrollBarEnabled(false);
