@@ -11,8 +11,8 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 /** First installation hands off to Main before requesting the normal fenced Web start. */
-final class FirstRunWebStart {
-  static final String EXTRA = "start_web_after_setup";
+public final class FirstRunWebStart {
+  public static final String EXTRA = "start_web_after_setup";
   static final String PREFS = "dsha-first-setup-web";
   private static final String PENDING = "pending";
   private static final String SUBMITTED = "submitted";
