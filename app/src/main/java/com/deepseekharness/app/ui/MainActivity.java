@@ -575,12 +575,6 @@ public class MainActivity extends AppCompatActivity {
           } else if (id == R.id.nav_settings) {
             f = new com.deepseekharness.app.yunshuxiu.ProfileFragment();
             title.setText(R.string.app_name);
-          } else if (id == R.id.nav_plugins) {
-            f =
-                com.deepseekharness.app.core.EnvironmentAccess.needsRecovery(controller)
-                    ? new EnvironmentRecoveryFragment()
-                    : new PluginFragment();
-            title.setText(R.string.app_name);
           } else {
             return false;
           }
@@ -739,7 +733,10 @@ public class MainActivity extends AppCompatActivity {
     boolean wasVisible = deployCapsule.getVisibility() == android.view.View.VISIBLE;
     deployCapsule.render(view);
     deployCapsule.setVisibility(android.view.View.GONE);
-    if (view.visible() && !wasVisible && EnvironmentAccess.needsRecovery(controller))
+    if (view.visible()
+        && !wasVisible
+        && com.deepseekharness.app.core.EnvironmentAccess.needsRecovery(
+            HarnessController.get(this)))
       deployCapsule.announceForAccessibility(view.label());
   }
 
@@ -998,9 +995,9 @@ public class MainActivity extends AppCompatActivity {
     pendingOpenWeb = false;
     getSupportFragmentManager().executePendingTransactions();
     Fragment shown = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
-    if (shown instanceof com.deepseekharness.app.yunshuxiu.ChatFragment
-        && !controller.getWebAuthUrl().isEmpty()) {
-      startActivity(WebPreviewActivity.intent(this, controller.getWebAuthUrl(), null));
+    if (shown instanceof com.deepseekharness.app.yunshuxiu.ChatFragment) {
+      String url = HarnessController.get(this).getWebAuthUrl();
+      if (!url.isEmpty()) startActivity(WebPreviewActivity.intent(this, url, null));
     }
   }
 
