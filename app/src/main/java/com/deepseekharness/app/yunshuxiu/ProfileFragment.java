@@ -31,7 +31,7 @@ public final class ProfileFragment extends Fragment {
     var context = requireContext();
     ScrollView scroll = new ScrollView(context);
     scroll.setFillViewport(true);
-    scroll.setBackgroundColor(context.getColor(R.color.shell_bg));
+    scroll.setBackgroundColor(YunUi.PAGE_BACKGROUND);
     LinearLayout content = YunUi.column(context);
     YunUi.pagePadding(context, content);
     scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
