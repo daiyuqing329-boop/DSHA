@@ -13,7 +13,7 @@ public final class AppIdentity {
   }
 
   public static String displayName() {
-    return "DSH-A-Su";
+    return "云舒袖";
   }
 
   public static String publicDirectoryName() {

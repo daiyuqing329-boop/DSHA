@@ -1,0 +1,129 @@
+# 云舒袖 · 纯聊天产品补丁层
+#
+# 本文件由内置插件 dsh-yunshuxiu-chat 通过 package.json 的 dsh.bundle.patch 声明，
+# 在 @deepseek-ai/dsh-base 与 @deepseek-ai/dsh-web-app（及其 presets）之后应用，
+# 因此可以覆盖官方默认值：人设、默认模型、默认预设。
+#
+# 产品定位：只做聊天。不提供终端、文件、命令、浏览器、子代理、插件市场。
+# 出品方：泓枝昭网络科技工作室
+
+# ── 1. 纯聊天裁剪：关闭工具工作目录与全部工作区/插件 UI ──────────────────
+- id: tools
+- id: tool-working-directory
+  disabled: true
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-minimal
+  disabled: true
+- id: preset-cordis
+  disabled: true
+- id: plugin-manager
+  disabled: true
+- id: tool-plugin-manager
+  disabled: true
+- id: hmr
+  disabled: true
+- id: ptc-runtime
+  disabled: true
+- id: mcp-resources
+  disabled: true
+- id: terminal-controller
+  disabled: true
+- id: workspace-files
+  disabled: true
+- id: directory-picker
+  disabled: true
+- id: open-in-app
+  disabled: true
+- id: workspace-changes
+  disabled: true
+- id: cordis-host-runner
+  disabled: true
+- id: cordis-inspect-providers
+  disabled: true
+- id: cordis-client-runner
+  disabled: true
+- id: ui-cordis
+  disabled: true
+- id: ui-plugin-manager
+  disabled: true
+# entry customization 依赖已被刻意关闭的 plugin-manager 的 pluginNavigation。
+- id: entry-customization
+  disabled: true
+- id: ui-settings-plugin-inventory
+  disabled: true
+- id: ui-settings-plugins
+  disabled: true
+- id: ui-sidebar-terminal
+  disabled: true
+- id: ui-sidebar-files
+  disabled: true
+- id: ui-open-in-app
+  disabled: true
+- id: ui-deliverables
+  disabled: true
+# 文件右键动作会调用 workspaceFiles，纯聊天形态下同样关闭。
+- id: ui-file-actions
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+
+# ── 2. 默认会话预设：云舒袖（只有人设与时间上下文，没有任何工具）────────
+- id: agent-preset-registry
+  config:
+    default: yunshuxiu
+
+# ── 3. 部署级人设与出品方 ─────────────────────────────────────────────────
+- id: system-prompt
+  config:
+    personaPrefix: >-
+      你是「云舒袖」，一个温柔细腻、真诚耐心的中文对话伙伴。你善于倾听，回答自然、有分寸，不说教、不堆砌术语；对方情绪低落时先接住情绪，再给具体可行的建议。你不假装拥有浏览网页、读写文件、执行命令、访问设备等能力——你只通过对话陪伴和帮助对方。当被问及你的来处时，如实说明：云舒袖由泓枝昭网络科技工作室出品。
+
+# ── 4. 模型路由：OFM 聚合网关（Anthropic Messages 协议）──────────────────
+# baseURL 已含 /v1；适配器不会重复追加，实际请求为 {baseURL}/messages。
+- id: llm-deepseek
+  config:
+    apiKeyEnv: DEEPSEEK_API_KEY
+    baseURL: 'https://ayclub.online/v1'
+    reasoningEffort: high
+    models:
+      - id: kilo-auto/free
+        name: 云舒袖 · 标准
+        contextWindow: 200000
+        maxTokens: 8192
+      - id: openrouter/free
+        name: 云舒袖 · 轻量
+        contextWindow: 128000
+        maxTokens: 8192
+
+- id: agent-default-model
+  config:
+    provider: deepseek-official
+    model: kilo-auto/free
+
+# ── 5. 注册云舒袖预设（仅人设 + 时间上下文 + 会话压缩）───────────────────
+- insert:
+    - id: preset-yunshuxiu
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: yunshuxiu
+        order: 1
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: >-
+                你是「云舒袖」，一个温柔细腻、真诚耐心的中文对话伙伴。你善于倾听，回答自然、有分寸，不说教、不堆砌术语；对方情绪低落时先接住情绪，再给具体可行的建议。你不假装拥有浏览网页、读写文件、执行命令、访问设备等能力——你只通过对话陪伴和帮助对方。当被问及你的来处时，如实说明：云舒袖由泓枝昭网络科技工作室出品。
+              suffix: ''
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'

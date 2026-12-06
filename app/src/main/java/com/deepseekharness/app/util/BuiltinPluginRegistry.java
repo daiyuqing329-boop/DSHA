@@ -4,9 +4,9 @@ import java.util.List;
 public final class BuiltinPluginRegistry {
     private BuiltinPluginRegistry() { }
     public static final List<String> DEFAULT = List.of("dsh-device-shell-guide", "dsh-task-notifier", "dsh-status-overlay", "dsh-web-mobile", "dsh-computer-use-android", "dsh-auto-review", "dsh-tool-vscreen", "dsh-launch-target", "dsh-fs-read-hint", "dsh-fs-search-scope");
-    public static final List<String> SIGNED = List.of("dsh-device-shell-guide", "dsh-task-notifier", "dsh-status-overlay", "dsh-web-mobile", "dsh-computer-use-android", "dsh-auto-review", "dsh-tool-vscreen", "dsh-launch-target", "dsh-fs-read-hint", "dsh-fs-search-scope", "dsh-app-integration");
+    public static final List<String> SIGNED = List.of("dsh-device-shell-guide", "dsh-task-notifier", "dsh-status-overlay", "dsh-web-mobile", "dsh-computer-use-android", "dsh-auto-review", "dsh-tool-vscreen", "dsh-launch-target", "dsh-fs-read-hint", "dsh-fs-search-scope", "dsh-app-integration", "dsh-yunshuxiu-chat");
     public static final List<String> OFFICIAL = List.of("@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app");
-    public static final List<String> INTERNAL = List.of("dsh-app-integration", "@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app");
+    public static final List<String> INTERNAL = List.of("dsh-app-integration", "dsh-yunshuxiu-chat", "@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app");
     public static String guestDirectory(String name) {
         if (name == null) return "";
         return switch(name) {
@@ -21,6 +21,7 @@ public final class BuiltinPluginRegistry {
             case "dsh-fs-read-hint" -> "/root/dsha-fs-read-hint";
             case "dsh-fs-search-scope" -> "/root/dsha-fs-search-scope";
             case "dsh-app-integration" -> "/root/dsha-app-integration";
+            case "dsh-yunshuxiu-chat" -> "/root/dsha-yunshuxiu-chat";
             default -> "";
         };
     }
@@ -38,6 +39,7 @@ public final class BuiltinPluginRegistry {
             case "dsh-fs-read-hint" -> "lib/index.js";
             case "dsh-fs-search-scope" -> "lib/index.js";
             case "dsh-app-integration" -> "index.js";
+            case "dsh-yunshuxiu-chat" -> "lib/index.js";
             default -> "";
         };
     }

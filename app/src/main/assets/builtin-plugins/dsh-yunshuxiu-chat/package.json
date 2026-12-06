@@ -1,0 +1,18 @@
+{
+  "name": "dsh-yunshuxiu-chat",
+  "description": "云舒袖内置产品插件：把 DSHA 裁剪为纯聊天形态（禁用全部工具/终端/文件/子代理/插件市场），并固定云舒袖人设、出品方与 OFM 聚合网关模型路由。",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}
