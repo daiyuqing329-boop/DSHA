@@ -1134,7 +1134,7 @@ def cmd_list(message="插件状态已同步"):
                           exportable=not official and directory is not None,
                           deletable=not official and not system_plugin and not runtime_located
                                     and (name in deps or name in bundles),
-                          internal=official or name == 'dsh-app-integration',
+                          internal=official or name in builtin.INTERNAL_PLUGINS,
                           detected=name in discovered and name not in deps and name not in bundles,
                           location='随 DSH 安装提供' if runtime_provided else 'DSH 安装目录中的用户/未验证插件' if runtime_located
                                    else '、'.join(discovered.get(name, {}).get('locations', []))))

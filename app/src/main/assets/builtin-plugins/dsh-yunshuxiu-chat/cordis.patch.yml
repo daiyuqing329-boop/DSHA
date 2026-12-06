@@ -7,9 +7,42 @@
 # 产品定位：只做聊天。不提供终端、文件、命令、浏览器、子代理、插件市场。
 # 出品方：泓枝昭网络科技工作室
 
-# ── 1. 纯聊天裁剪：关闭工具工作目录与全部工作区/插件 UI ──────────────────
-- id: tools
+# ── 1. 纯聊天裁剪：关闭全部工具与工作区/插件 UI ────────────────────────────
+# 说明：保留 tools 注册表及 session/commands/subagent 等基础设施服务（聊天主链路
+# 依赖它们），只关闭具体工具插件。webapp 层本已在根级禁用这些工具，这里再次
+# 显式声明，防止任何预设/迁移重新打开；旧预设全部禁用后，预设作用域内的工具
+# 也不会加载。
 - id: tool-working-directory
+  disabled: true
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: tool-todo
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: tool-schedule
+  disabled: true
+- id: tool-ask-user
   disabled: true
 - id: preset-standard
   disabled: true
@@ -75,11 +108,10 @@
   config:
     default: yunshuxiu
 
-# ── 3. 部署级人设与出品方 ─────────────────────────────────────────────────
+# ── 3. 部署级人设留空：云舒袖人设由默认预设的 persona 行提供，避免重复 ─────
 - id: system-prompt
   config:
-    personaPrefix: >-
-      你是「云舒袖」，一个温柔细腻、真诚耐心的中文对话伙伴。你善于倾听，回答自然、有分寸，不说教、不堆砌术语；对方情绪低落时先接住情绪，再给具体可行的建议。你不假装拥有浏览网页、读写文件、执行命令、访问设备等能力——你只通过对话陪伴和帮助对方。当被问及你的来处时，如实说明：云舒袖由泓枝昭网络科技工作室出品。
+    personaPrefix: ''
 
 # ── 4. 模型路由：OFM 聚合网关（Anthropic Messages 协议）──────────────────
 # baseURL 已含 /v1；适配器不会重复追加，实际请求为 {baseURL}/messages。
