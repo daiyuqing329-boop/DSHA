@@ -76,7 +76,7 @@ public final class OnboardingActivity extends AppCompatActivity {
       new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
-          show(step - 1);
+          show(step == FINISH ? WELCOME : step - 1);
         }
       };
 
@@ -203,7 +203,7 @@ public final class OnboardingActivity extends AppCompatActivity {
     button.setScaleType(ImageView.ScaleType.FIT_CENTER);
     button.setPadding(kit.dp(12), kit.dp(12), kit.dp(12), kit.dp(12));
     button.setContentDescription(UiText.choose("返回上一步", "Back to the previous step"));
-    button.setOnClickListener(v -> show(step - 1));
+    button.setOnClickListener(v -> show(step == FINISH ? WELCOME : step - 1));
     return button;
   }
 
@@ -265,6 +265,7 @@ public final class OnboardingActivity extends AppCompatActivity {
   private View stepRow(int index) {
     LinearLayout row = kit.row();
     row.setPadding(kit.dp(10), kit.dp(8), kit.dp(10), kit.dp(8));
+    int displayIndex = index == FINISH ? 1 : index;
     boolean done = index < step, current = index == step;
     if (current) row.setBackgroundResource(R.drawable.bg_onb_step_row_cur);
     FrameLayout mark = new FrameLayout(this);
@@ -279,7 +280,7 @@ public final class OnboardingActivity extends AppCompatActivity {
     else {
       TextView number =
           kit.bold(
-              String.valueOf(index + 1),
+              String.valueOf(displayIndex + 1),
               11,
               current ? R.color.shell_accent : R.color.shell_text_muted);
       number.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
@@ -301,7 +302,7 @@ public final class OnboardingActivity extends AppCompatActivity {
         String.format(
             Locale.ROOT,
             UiText.choose("第 %1$d 步：%2$s，%3$s", "Step %1$d: %2$s, %3$s"),
-            index + 1,
+            displayIndex + 1,
             stepName(index),
             state));
     row.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
@@ -333,7 +334,7 @@ public final class OnboardingActivity extends AppCompatActivity {
       stepList.removeAllViews();
       kit.add(stepList, stepRow(WELCOME), 0);
       kit.add(stepList, stepRow(FINISH), 3);
-      if (stepList.getChildAt(step) instanceof android.view.ViewGroup row)
+      if (stepList.getChildAt(step == FINISH ? 1 : 0) instanceof android.view.ViewGroup row)
         OnboardingMotion.pop(row.getChildAt(0), motion);
       sideCounter.setText(UiText.choose("初次见面，请多关照", "Welcome to Yunshuxiu"));
     }

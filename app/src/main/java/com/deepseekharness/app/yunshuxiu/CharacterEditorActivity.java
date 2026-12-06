@@ -129,12 +129,12 @@ public final class CharacterEditorActivity extends AppCompatActivity {
     String requiredName = name.getText().toString().trim();
     String requiredPersona = persona.getText().toString().trim();
     if (requiredName.isEmpty()) {
-      Toast.makeText(this, "给角色起个名字吧", Toast.LENGTH_SHORT).show();
+      Toast.makeText(this, UiText.text("给角色起个名字吧"), Toast.LENGTH_SHORT).show();
       name.requestFocus();
       return;
     }
     if (requiredPersona.isEmpty()) {
-      Toast.makeText(this, "至少填写一段角色设定", Toast.LENGTH_SHORT).show();
+      Toast.makeText(this, UiText.text("至少填写一段角色设定"), Toast.LENGTH_SHORT).show();
       persona.requestFocus();
       return;
     }
@@ -146,7 +146,7 @@ public final class CharacterEditorActivity extends AppCompatActivity {
     if (character.description == null || character.description.isEmpty())
       character.description = character.tagline;
     store.save(character);
-    Toast.makeText(this, "已保存，正在使用「" + character.name + "」", Toast.LENGTH_SHORT).show();
+    Toast.makeText(this, UiText.format("已保存，正在使用「%s」", character.name), Toast.LENGTH_SHORT).show();
     setResult(Activity.RESULT_OK);
     finish();
   }

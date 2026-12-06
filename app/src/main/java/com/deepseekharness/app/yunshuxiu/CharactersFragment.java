@@ -178,16 +178,16 @@ public final class CharactersFragment extends Fragment {
         return;
       }
       store.select(character.id);
-      Toast.makeText(context, "已切换为「" + character.name + "」", Toast.LENGTH_SHORT).show();
+      Toast.makeText(context, com.deepseekharness.app.util.UiText.format("已切换为「%s」", character.name), Toast.LENGTH_SHORT).show();
       render();
     });
     row.setOnLongClickListener(v -> {
       if (character.id.equals("yunshuxiu-original")) return true;
       new androidx.appcompat.app.AlertDialog.Builder(context)
-          .setTitle("删除角色")
-          .setMessage("确定删除「" + character.name + "」吗？已有聊天记录不会被删除。")
-          .setNegativeButton("取消", null)
-          .setPositiveButton("删除", (dialog, which) -> {
+          .setTitle(com.deepseekharness.app.util.UiText.text("删除角色"))
+          .setMessage(com.deepseekharness.app.util.UiText.format("确定删除「%s」吗？已有聊天记录不会被删除。", character.name))
+          .setNegativeButton(com.deepseekharness.app.util.UiText.text("取消"), null)
+          .setPositiveButton(com.deepseekharness.app.util.UiText.text("删除"), (dialog, which) -> {
             store.delete(character.id);
             render();
           }).show();

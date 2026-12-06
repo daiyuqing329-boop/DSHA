@@ -57,7 +57,7 @@ public final class ChatFragment extends Fragment {
     top.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
     TextView companion = YunUi.text(context, "伙伴小屋", 12.5f,
         context.getColor(R.color.shell_text_secondary), true);
-    companion.setOnClickListener(v -> Toast.makeText(context, "伙伴小屋将在第二阶段开放，届时可配置 Live2D 形象与互动", Toast.LENGTH_LONG).show());
+    companion.setOnClickListener(v -> Toast.makeText(context, com.deepseekharness.app.util.UiText.text("伙伴小屋将在第二阶段开放，届时可配置 Live2D 形象与互动"), Toast.LENGTH_LONG).show());
     top.addView(companion);
     content.addView(top);
     content.addView(YunUi.spacer(context, 24));
@@ -115,8 +115,7 @@ public final class ChatFragment extends Fragment {
         com.deepseekharness.app.ui.FirstRunWebStart.enqueueVisible(
             requireActivity(), false, false,
             message -> Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show());
-        Toast.makeText(requireContext(), "正在启动聊天服务…", Toast.LENGTH_SHORT).show();
-        handler.postDelayed(tick, 800);
+        Toast.makeText(requireContext(), com.deepseekharness.app.util.UiText.text("正在启动聊天服务…"), Toast.LENGTH_SHORT).show();
       }
     });
     content.addView(open, new LinearLayout.LayoutParams(-1, -2));
@@ -134,7 +133,7 @@ public final class ChatFragment extends Fragment {
     image.setOnClickListener(v -> openChat());
     abilities.addView(image);
     TextView voice = ability("语音 · 预留", "下一阶段接入");
-    voice.setOnClickListener(v -> Toast.makeText(context, "语音对话已预留，将在后续版本开放", Toast.LENGTH_SHORT).show());
+    voice.setOnClickListener(v -> Toast.makeText(context, com.deepseekharness.app.util.UiText.text("语音对话已预留，将在后续版本开放"), Toast.LENGTH_SHORT).show());
     LinearLayout.LayoutParams voiceParams = new LinearLayout.LayoutParams(-2, -2);
     voiceParams.leftMargin = YunUi.dp(context, 10);
     abilities.addView(voice, voiceParams);
@@ -156,7 +155,7 @@ public final class ChatFragment extends Fragment {
   private void openChat() {
     String url = controller.getWebAuthUrl();
     if (url.isEmpty()) {
-      Toast.makeText(requireContext(), "聊天服务还在准备，请稍等片刻", Toast.LENGTH_SHORT).show();
+      Toast.makeText(requireContext(), com.deepseekharness.app.util.UiText.text("聊天服务还在准备，请稍等片刻"), Toast.LENGTH_SHORT).show();
       return;
     }
     startActivity(WebPreviewActivity.intent(requireContext(), url, null));

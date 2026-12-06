@@ -120,14 +120,14 @@ public final class MarketFragment extends Fragment {
       for (CompanionCharacter existing : mine) {
         if (character.marketId != null && character.marketId.equals(existing.marketId)) {
           store.select(existing.id);
-          Toast.makeText(context, "「" + character.name + "」已经在你的角色屋，已切换", Toast.LENGTH_SHORT).show();
+          Toast.makeText(context, com.deepseekharness.app.util.UiText.format("「%s」已经在你的角色屋，已切换", character.name), Toast.LENGTH_SHORT).show();
           if (getActivity() instanceof MainActivity activity) activity.openCharacters();
           return;
         }
       }
       copy.id = null;
       store.save(copy);
-      Toast.makeText(context, "已获取「" + character.name + "」", Toast.LENGTH_SHORT).show();
+      Toast.makeText(context, com.deepseekharness.app.util.UiText.format("已获取「%s」", character.name), Toast.LENGTH_SHORT).show();
       if (getActivity() instanceof MainActivity activity) activity.openCharacters();
     });
     card.addView(use);
