@@ -19,6 +19,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.deepseekharness.app.R;
+import com.deepseekharness.app.ui.MainActivity;
 
 import java.util.List;
 
@@ -38,7 +39,7 @@ public final class CharactersFragment extends Fragment {
     store = new CharacterStore(requireContext());
     ScrollView scroll = new ScrollView(requireContext());
     scroll.setFillViewport(true);
-    scroll.setBackgroundColor(requireContext().getColor(R.color.shell_bg));
+    scroll.setBackgroundColor(YunUi.PAGE_BACKGROUND);
     list = YunUi.column(requireContext());
     YunUi.pagePadding(requireContext(), list);
     scroll.addView(list, new ScrollView.LayoutParams(-1, -2));
