@@ -19,7 +19,7 @@ import java.util.WeakHashMap;
  * （120–140ms，文字跟随控件中心缩放，不重排版），大卡片按压时圆角 18→22dp。
  * 系统关闭动画时不缩放/不变形；禁用控件不缩放，并可用 {@link #disabled} 把原因写进读屏。
  */
-final class PressFeedback {
+public final class PressFeedback {
   private PressFeedback() {}
 
   enum Variant {

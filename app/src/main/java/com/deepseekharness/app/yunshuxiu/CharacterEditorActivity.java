@@ -32,7 +32,7 @@ public final class CharacterEditorActivity extends AppCompatActivity {
   private EditText persona;
   private EditText greeting;
   private EditText scenario;
-  private View fullFields;
+  private LinearLayout fullFields;
 
   public static Intent edit(Context context, String id) {
     return new Intent(context, CharacterEditorActivity.class).putExtra(EXTRA_ID, id);
@@ -72,7 +72,7 @@ public final class CharacterEditorActivity extends AppCompatActivity {
     root.setPadding(pad, dp(18), pad, dp(28));
     ScrollView scroll = new ScrollView(this);
     scroll.setFillViewport(true);
-    scroll.setBackgroundColor(color(com.deepseekharness.app.R.color.shell_bg));
+    scroll.setBackgroundColor(YunUi.PAGE_BACKGROUND);
     scroll.addView(root, new ScrollView.LayoutParams(-1, -2));
 
     TextView back = text("‹ 返回", 15, true);

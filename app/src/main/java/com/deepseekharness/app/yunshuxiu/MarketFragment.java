@@ -19,6 +19,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.deepseekharness.app.R;
+import com.deepseekharness.app.ui.MainActivity;
 
 import java.util.List;
 
@@ -39,7 +40,7 @@ public final class MarketFragment extends Fragment {
     store = new CharacterStore(context);
     ScrollView scroll = new ScrollView(context);
     scroll.setFillViewport(true);
-    scroll.setBackgroundColor(context.getColor(R.color.shell_bg));
+    scroll.setBackgroundColor(YunUi.PAGE_BACKGROUND);
     LinearLayout content = YunUi.column(context);
     YunUi.pagePadding(context, content);
     scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
@@ -125,8 +126,8 @@ public final class MarketFragment extends Fragment {
           return;
         }
       }
-      copy.id = null;
-      store.save(copy);
+      character.id = null;
+      store.save(character);
       Toast.makeText(context, com.deepseekharness.app.util.UiText.format("已获取「%s」", character.name), Toast.LENGTH_SHORT).show();
       if (getActivity() instanceof MainActivity activity) activity.openCharacters();
     });
