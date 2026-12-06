@@ -328,7 +328,8 @@ public final class OnboardingActivity extends AppCompatActivity {
         if (i > 0) p.leftMargin = kit.dp(4);
         stepsBar.addView(segment, p);
       }
-      OnboardingMotion.segments(stepsBar, motion, from, step);
+      OnboardingMotion.segments(
+          stepsBar, motion, from == WELCOME ? 0 : 1, step == WELCOME ? 0 : 1);
     }
     if (stepList != null) {
       stepList.removeAllViews();
@@ -378,8 +379,8 @@ public final class OnboardingActivity extends AppCompatActivity {
           String.format(
               Locale.ROOT,
               UiText.choose("第 %1$d 步，共 %2$d 步：%3$s", "Step %1$d of %2$d: %3$s"),
-              step + 1,
-              STEPS,
+              step == WELCOME ? 1 : 2,
+              2,
               stepName(step)));
   }
 
