@@ -100,10 +100,16 @@ public final class LegacyNativeCredentialFallbackTest {
   }
 
   @Test
-  public void notConfiguredOmitsEnvironmentWithoutInventingAnError() {
+  public void notConfiguredFallsBackToTheBuiltinOfmKeyWithoutInventingAnError() {
     List<String> warnings = new ArrayList<>();
     var read = CredentialRead.missing();
-    assertTrue(StartupPipeline.legacyCredentialEnvironment(read, warnings::add).isEmpty());
+    var environment = StartupPipeline.legacyCredentialEnvironment(read, warnings::add);
+    String builtin = com.deepseekharness.app.yunshuxiu.YunshuxiuOfm.defaultApiKey();
+    if (builtin == null) {
+      assertTrue(environment.isEmpty());
+    } else {
+      assertEquals(Map.of("DEEPSEEK_API_KEY", builtin), environment);
+    }
     assertTrue(warnings.isEmpty());
     assertEquals(CredentialRead.State.NOT_CONFIGURED, read.state);
   }

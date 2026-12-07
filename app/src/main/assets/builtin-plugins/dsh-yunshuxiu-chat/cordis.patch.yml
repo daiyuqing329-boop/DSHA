@@ -56,8 +56,8 @@
 # 插件宿主和市场保留给用户在设置中管理；只禁用 AI 可调用的插件管理工具。
 - id: tool-plugin-manager
   disabled: true
-- id: hmr
-  disabled: true
+# hmr 必须保持启用：它在设置里安装/启停插件后热重载 Profile。
+# 禁用后插件能写入配置但不生效，只能靠重启 Web，而正常运行时不会自动重启。
 - id: ptc-runtime
   disabled: true
 - id: mcp-resources

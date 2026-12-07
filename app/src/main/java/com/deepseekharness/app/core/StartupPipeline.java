@@ -385,9 +385,15 @@ final class StartupPipeline {
     java.util.Objects.requireNonNull(read);
     if (read.state == com.deepseekharness.app.util.CredentialRead.State.AVAILABLE)
       return Map.of("DEEPSEEK_API_KEY", read.requireValue());
-    if (read.state != com.deepseekharness.app.util.CredentialRead.State.NOT_CONFIGURED)
+    if (read.state != com.deepseekharness.app.util.CredentialRead.State.NOT_CONFIGURED) {
       warning.accept(legacyCredentialWarning(read));
-    return Map.of();
+      return Map.of();
+    }
+    // 云舒袖：用户从未配置过凭据时注入内置 OFM 网关 Key，让产品链开箱可用。
+    String builtin = com.deepseekharness.app.yunshuxiu.YunshuxiuOfm.defaultApiKey();
+    if (builtin == null) return Map.of();
+    com.deepseekharness.app.util.SensitiveData.registerKnownSecret(builtin);
+    return Map.of("DEEPSEEK_API_KEY", builtin);
   }
 
   private static String legacyCredentialWarning(com.deepseekharness.app.util.CredentialRead read) {
