@@ -239,6 +239,7 @@
     <string name="ui_m0106" formatted="false">"Installer un plugin"</string>
     <string name="ui_m0107" formatted="false">"Installer la mise à jour"</string>
     <string name="ui_m0109" formatted="false">"Exporter le rapport"</string>
+    <string name="ui_m0113" formatted="false">"Catalogue"</string>
     <string name="ui_m0118" formatted="false">"Moteur web intégré ; à essayer en cas de problème de compatibilité"</string>
     <string name="ui_m0121" formatted="false">"Afficher l'IA en superposition"</string>
     <string name="ui_m0125" formatted="false">"Ouvrir le gestionnaire Shizuku"</string>
@@ -284,6 +285,7 @@
     <string name="welcome_eyebrow0" formatted="false">"DEEPSEEK HARNESS · ANDROID"</string>
     <string name="welcome_eyebrow1" formatted="false">"01 / CONÇU POUR VOTRE FAÇON DE TRAVAILLER"</string>
     <string name="welcome_eyebrow2" formatted="false">"02 / VOS DONNÉES, VOTRE CHOIX"</string>
+    <string name="yun_chat_send" formatted="false">"Envoyer"</string>
     <plurals name="plugin_count">
         <item quantity="one">"%d plugin"</item>
         <item quantity="many">"%d plugins"</item>

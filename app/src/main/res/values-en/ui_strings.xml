@@ -70,6 +70,7 @@
     <string name="ui_m0106" formatted="false">"Install plugin"</string>
     <string name="ui_m0107" formatted="false">"Install update"</string>
     <string name="ui_m0109" formatted="false">"Export report"</string>
+    <string name="ui_m0113" formatted="false">"Marketplace"</string>
     <string name="ui_m0118" formatted="false">"Built-in web engine; try it for compatibility issues"</string>
     <string name="ui_m0121" formatted="false">"Show AI output in an overlay"</string>
     <string name="ui_m0125" formatted="false">"Open Shizuku manager"</string>
@@ -112,4 +113,5 @@
     <string name="upd_recheck" formatted="false">"Check again"</string>
     <string name="upd_tab_candidate" formatted="false">"Candidate"</string>
     <string name="upd_tab_current" formatted="false">"This build"</string>
+    <string name="yun_chat_send" formatted="false">"Send"</string>
 </resources>
