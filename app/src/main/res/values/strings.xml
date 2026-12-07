@@ -13,4 +13,14 @@
 
     <string name="accessibility_desc">云舒袖是纯聊天助手，不提供读屏、点按或手机操作能力。本应用不会在后台记录屏幕内容。云舒袖由泓枝昭网络科技工作室出品。</string>
 
+    <string name="yun_chat_input_hint">说点什么…</string>
+    <string name="yun_chat_send">发送</string>
+    <string name="yun_chat_status_ready">在线</string>
+    <string name="yun_chat_status_thinking">正在回复…</string>
+    <string name="yun_chat_status_connecting">正在连接聊天服务…</string>
+    <string name="yun_chat_error_service">聊天服务还没准备好，请返回首页稍等片刻再试。</string>
+    <string name="yun_chat_error_failed">消息没发出去，请再试一次。</string>
+    <string name="yun_chat_error_restarted">聊天服务已重启，正在重新连接…</string>
+    <string name="yun_chat_empty">还没有对话。发第一句话吧。</string>
+
 </resources>

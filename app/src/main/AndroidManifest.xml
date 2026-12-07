@@ -188,6 +188,12 @@
             android:theme="@style/Theme.DeepseekHarness"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".yunshuxiu.ChatActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.DeepseekHarness"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.OnboardingActivity"
             android:exported="false"
             android:theme="@style/Theme.DeepseekHarness" />

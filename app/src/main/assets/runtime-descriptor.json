@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "runtimeId": "03b2c0f6653a344df1f28b9ac9ce39309a31479a252de20b8ee078d8f8a2a6f8",
+  "runtimeId": "77ac3bd810c02d441a1a61e1a15b91daf5e9ab6873c02a5ebb037c57ddbd9159",
   "baseVersion": "10",
   "dshVersion": "0.2.2-rc.1",
   "launcherContract": "DSHA_ARM64_V2",
@@ -540,7 +540,7 @@
     "builtin-plugins/dsh-status-overlay/cordis.patch.yml": "b5bffe96400a2164f313f8c86b071840387015976796fdce1e3e476f233490bd",
     "builtin-plugins/dsh-status-overlay/lib/bridge-port.cjs": "be413341075a0c23b34314c9a85ebcc032cc9d3dbd83a9298b3f631733869dd0",
     "builtin-plugins/dsh-status-overlay/lib/index.js": "f7de73c02273948b52bfd0d5de16852a675de029e04f88783607893efdafe351",
-    "builtin-plugins/dsh-status-overlay/lib/session-adapter.js": "cc47cff86cd838360aa249f692434c5b7ee838c178311700cb45809d7c91cf5e",
+    "builtin-plugins/dsh-status-overlay/lib/session-adapter.js": "dea0e3a73ec7813d97d77d435775d2e74131448cfc14725e7dc59ffef8ed20f7",
     "builtin-plugins/dsh-status-overlay/package.json": "85d452eb38380a4fe60e92b800f8ea6409926e351fe264b3f01d9113b796dc15",
     "builtin-plugins/dsh-task-notifier/cordis.patch.yml": "bdfd53321389b451a91a077aa12c07533a983f0534dccb63ff48979d8f07ee92",
     "builtin-plugins/dsh-task-notifier/lib/bridge-port.cjs": "be413341075a0c23b34314c9a85ebcc032cc9d3dbd83a9298b3f631733869dd0",

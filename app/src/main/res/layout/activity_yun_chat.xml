@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/yun_chat_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/yunshuxiu_page"
+    android:orientation="vertical">
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:background="@color/yunshuxiu_card"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:paddingStart="18dp"
+      android:paddingTop="12dp"
+      android:paddingEnd="18dp"
+      android:paddingBottom="12dp">
+
+    <TextView
+        android:id="@+id/yun_chat_avatar"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:gravity="center"
+        android:textColor="@color/yunshuxiu_ivory"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+      <TextView
+          android:id="@+id/yun_chat_name"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:maxLines="1"
+          android:textColor="@color/yunshuxiu_ink"
+          android:textSize="16sp"
+          android:textStyle="bold" />
+
+      <TextView
+          android:id="@+id/yun_chat_status"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:maxLines="1"
+          android:textColor="@color/yunshuxiu_text_muted"
+          android:textSize="11.5sp" />
+    </LinearLayout>
+  </LinearLayout>
+
+  <View
+      android:layout_width="match_parent"
+      android:layout_height="1dp"
+      android:background="@color/yunshuxiu_line" />
+
+  <ListView
+      android:id="@+id/yun_chat_list"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:clipToPadding="false"
+      android:divider="@null"
+      android:dividerHeight="0dp"
+      android:paddingStart="14dp"
+      android:paddingTop="14dp"
+      android:paddingEnd="14dp"
+      android:paddingBottom="14dp"
+      android:scrollbars="none"
+      android:stackFromBottom="true"
+      android:transcriptMode="normal" />
+
+  <TextView
+      android:id="@+id/yun_chat_error"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:background="@color/yunshuxiu_card"
+      android:paddingStart="18dp"
+      android:paddingTop="8dp"
+      android:paddingEnd="18dp"
+      android:paddingBottom="8dp"
+      android:textColor="@color/yunshuxiu_text_secondary"
+      android:textSize="12sp"
+      android:visibility="gone" />
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:background="@color/yunshuxiu_card"
+      android:gravity="bottom"
+      android:orientation="horizontal"
+      android:paddingStart="12dp"
+      android:paddingTop="10dp"
+      android:paddingEnd="12dp"
+      android:paddingBottom="10dp">
+
+    <EditText
+        android:id="@+id/yun_chat_input"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="@null"
+        android:hint="@string/yun_chat_input_hint"
+        android:imeOptions="actionSend"
+        android:inputType="textMultiLine|textCapSentences"
+        android:maxLines="5"
+        android:minHeight="44dp"
+        android:paddingStart="6dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="10dp"
+        android:textColor="@color/yunshuxiu_ink"
+        android:textColorHint="@color/yunshuxiu_text_muted"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/yun_chat_send"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_yunshuxiu_chip"
+        android:gravity="center"
+        android:minWidth="64dp"        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="@string/yun_chat_send"
+        android:textColor="@color/yunshuxiu_ink"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+  </LinearLayout>
+</LinearLayout>

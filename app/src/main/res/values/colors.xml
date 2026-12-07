@@ -63,4 +63,12 @@
     <color name="yunshuxiu_ink">#14343A</color>
     <color name="yunshuxiu_jade">#9FD8C6</color>
     <color name="yunshuxiu_ivory">#F4ECD8</color>
+    <color name="yunshuxiu_page">#F4F6F1</color>
+    <color name="yunshuxiu_card">#FFFDF8</color>
+    <color name="yunshuxiu_text_secondary">#5C706C</color>
+    <color name="yunshuxiu_text_muted">#7C8D88</color>
+    <color name="yunshuxiu_line">#14244B43</color>
+    <color name="yunshuxiu_bubble_user">#3D7466</color>
+    <color name="yunshuxiu_bubble_user_text">#FFFFFF</color>
+    <color name="yunshuxiu_narration">#7C8D88</color>
 </resources>

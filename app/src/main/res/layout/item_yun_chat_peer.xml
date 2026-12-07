@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/yun_bubble_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="5dp"
+    android:paddingBottom="5dp">
+
+  <TextView
+      android:id="@+id/yun_bubble_narration"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:lineSpacingExtra="4dp"
+      android:textColor="@color/yunshuxiu_narration"
+      android:textSize="13.5sp"
+      android:textStyle="italic"
+      android:visibility="gone" />
+
+  <TextView
+      android:id="@+id/yun_bubble_text"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:background="@drawable/bg_yunshuxiu_bubble_peer"
+      android:lineSpacingExtra="5dp"
+      android:paddingStart="16dp"
+      android:paddingTop="11dp"
+      android:paddingEnd="16dp"
+      android:paddingBottom="11dp"
+      android:textColor="@color/yunshuxiu_ink"
+      android:textIsSelectable="true"
+      android:textSize="15sp" />
+</LinearLayout>

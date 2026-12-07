@@ -17,7 +17,6 @@ import androidx.fragment.app.Fragment;
 
 import com.deepseekharness.app.R;
 import com.deepseekharness.app.core.HarnessController;
-import com.deepseekharness.app.ui.WebPreviewActivity;
 
 /** 云舒袖聊天首页：角色门面 + 真实运行状态；会话与识图由 DSH Web 容器承载。 */
 public final class ChatFragment extends Fragment {
@@ -158,7 +157,7 @@ public final class ChatFragment extends Fragment {
       Toast.makeText(requireContext(), com.deepseekharness.app.util.UiText.text("聊天服务还在准备，请稍等片刻"), Toast.LENGTH_SHORT).show();
       return;
     }
-    startActivity(WebPreviewActivity.intent(requireContext(), url, null));
+    startActivity(ChatActivity.intent(requireContext()));
   }
 
   private void refresh() {

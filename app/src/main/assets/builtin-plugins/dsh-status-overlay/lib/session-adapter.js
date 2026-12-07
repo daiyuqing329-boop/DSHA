@@ -56,6 +56,14 @@ function currentTurn(ctx, agent, events) {
   const page = pageTurn(events)
   return page.turnId === projected.turnId ? { turnId: projected.turnId, turnActive: page.turnActive } : projected
 }
+/** One transcript row for the native chat page. seq is the event identity, never positional. */
+function toChatMessage(event) {
+  const reasoning = (event?.data?.message?.content || event?.data?.content || [])
+    .filter(part => part?.type === 'reasoning').map(part => String(part.text || '')).join('\n')
+  return { seq: event.seq, time: event.time,
+    role: event.type === 'user/message' ? 'user' : 'assistant',
+    text: textOf(event).slice(-12000), ...(reasoning ? { reasoning: reasoning.slice(-4000) } : {}) }
+}
 /** Uses the exact locked public business API. No private registry mutation. */
 export function sessionAdapter(ctx, instance = hostInstanceId, liveText = () => '', sessionError = () => false) {
   return async function call(method, args = {}, signal = AbortSignal.timeout(10000)) {
@@ -110,6 +118,47 @@ export function sessionAdapter(ctx, instance = hostInstanceId, liveText = () => 
       // A receipt only means real inbox admission; never fabricated completion.
       return await controller.prompt({ sessionId, requestId, mode,
         content: [{ type: 'text', text: args.text }] }, signal)
+    }
+    if (method === 'chat.events') {
+      // Native chat transcript. The Host's own page bounds are used verbatim so the
+      // caller can page backwards with beforeSeq; no native-side truncation here.
+      const maxMessages = args.maxMessages === undefined ? 60 : args.maxMessages
+      if (!Number.isSafeInteger(maxMessages) || maxMessages < 1 || maxMessages > 400)
+        throw new Error('PAGE_BOUNDS_INVALID')
+      const request = { address: { kind: 'session', sessionId }, maxMessages }
+      if (args.beforeSeq !== undefined) {
+        if (!Number.isSafeInteger(args.beforeSeq) || args.beforeSeq < 0) throw new Error('PAGE_BOUNDS_INVALID')
+        request.beforeSeq = args.beforeSeq
+      }
+      if (args.throughSeq !== undefined) {
+        if (!Number.isSafeInteger(args.throughSeq) || args.throughSeq < -1) throw new Error('PAGE_BOUNDS_INVALID')
+        request.throughSeq = args.throughSeq
+      }
+      const page = await controller.events(request, signal)
+      return { sessionId, hostInstanceId: instance, cursor: page.cursor, hasMore: page.hasMore,
+        messages: page.records.map(record => record.event)
+          .filter(visibleConversationMessage).map(toChatMessage) }
+    }
+    if (method === 'chat.wait') {
+      // The Host's own polling primitive: it blocks until the turn stops, an input is
+      // pending, or the timeout elapses. afterSeq is an exclusive cursor over assistant output.
+      const timeoutMs = args.timeoutMs === undefined ? 25000 : args.timeoutMs
+      if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000)
+        throw new Error('WAIT_BOUNDS_INVALID')
+      const maxMessages = args.maxMessages === undefined ? 20 : args.maxMessages
+      if (!Number.isSafeInteger(maxMessages) || maxMessages < 1 || maxMessages > 200)
+        throw new Error('WAIT_BOUNDS_INVALID')
+      const request = { sessionId, timeoutMs, maxMessages }
+      if (args.afterSeq !== undefined) {
+        if (!Number.isSafeInteger(args.afterSeq) || args.afterSeq < -1) throw new Error('WAIT_BOUNDS_INVALID')
+        request.afterSeq = args.afterSeq
+      }
+      const waited = await controller.wait(request, signal)
+      const queued = waited.state.queue?.length || 0
+      return { sessionId, hostInstanceId: instance, reason: waited.reason,
+        cursor: waited.state.cursor, running: waited.state.running === true || queued > 0,
+        pendingInput: waited.state.pendingInput || [], truncated: waited.output.truncated === true,
+        messages: waited.output.records.map(record => record.event).map(toChatMessage) }
     }
     if (method === 'sessions.cancel') {
       const agent = ctx.agents?.get(sessionId)
@@ -177,10 +226,12 @@ export function assistantRequestHandler(call, connection) {
           try { if (new URL(req.headers.origin).host !== req.headers.host) throw Error() }
           catch { reply(403, { ok: false, code: 'ORIGIN_REJECTED' }); return }
         }
-        const deadline = AbortSignal.timeout(10000)
+        // chat.wait blocks for the caller's own timeoutMs, so the request budget must exceed it.
+        const budgetMs = 40000
+        const deadline = AbortSignal.timeout(budgetMs)
         let method
         try {
-          req.setTimeout?.(10000, () => req.destroy(new Error('REQUEST_TIMEOUT')))
+          req.setTimeout?.(budgetMs, () => req.destroy(new Error('REQUEST_TIMEOUT')))
           let size = 0, blocks = []
           for await (const block of req) {
             size += block.length
