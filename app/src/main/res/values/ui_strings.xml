@@ -50,7 +50,6 @@
     <string name="ui_m0106" formatted="false">"安装插件"</string>
     <string name="ui_m0107" formatted="false">"安装更新"</string>
     <string name="ui_m0109" formatted="false">"导出报告"</string>
-    <string name="ui_m0113" formatted="false">"市场"</string>
     <string name="ui_m0118" formatted="false">"内置网页内核，兼容问题时可尝试"</string>
     <string name="ui_m0121" formatted="false">"悬浮显示 AI 输出"</string>
     <string name="ui_m0125" formatted="false">"打开 Shizuku 管理器"</string>

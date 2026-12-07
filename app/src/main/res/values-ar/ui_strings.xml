@@ -239,7 +239,6 @@
     <string name="ui_m0106" formatted="false">"تثبيت إضافة"</string>
     <string name="ui_m0107" formatted="false">"تثبيت التحديث"</string>
     <string name="ui_m0109" formatted="false">"تصدير التقرير"</string>
-    <string name="ui_m0113" formatted="false">"السوق"</string>
     <string name="ui_m0118" formatted="false">"محرك ويب مضمّن؛ جرّبه عند مشكلات التوافق"</string>
     <string name="ui_m0121" formatted="false">"عرض مخرجات الذكاء الاصطناعي"</string>
     <string name="ui_m0125" formatted="false">"فتح مدير Shizuku"</string>
@@ -285,7 +284,6 @@
     <string name="welcome_eyebrow0" formatted="false">"DEEPSEEK HARNESS · ANDROID"</string>
     <string name="welcome_eyebrow1" formatted="false">"01 / مصمّم لطريقة عملك"</string>
     <string name="welcome_eyebrow2" formatted="false">"02 / بياناتك، اختيارك"</string>
-    <string name="yun_chat_send" formatted="false">"إرسال"</string>
     <plurals name="plugin_count">
         <item quantity="zero">"لا توجد إضافات (%d)"</item>
         <item quantity="one">"إضافة واحدة (%d)"</item>
