@@ -64,7 +64,8 @@ public final class YunChatClient {
   public JSONArray listSessions() throws IOException {
     JSONObject value = call("sessions.list", new JSONObject());
     hostInstanceId = value.optString("hostInstanceId", "");
-    return value.optJSONArray("items") == null ? new JSONArray() : value.getJSONArray("items");
+    JSONArray items = value.optJSONArray("items");
+    return items == null ? new JSONArray() : items;
   }
 
   public String createSession() throws IOException {
@@ -78,17 +79,18 @@ public final class YunChatClient {
   /** 发送一条纯文本消息。mode 固定 queue：酒馆聊天不把消息插进运行中的轮次。 */
   public void send(String sessionId, String text) throws IOException {
     if (text == null || text.trim().isEmpty()) throw new IOException("PROMPT_INVALID");
-    JSONObject args =
-        withHost(new JSONObject())
-            .put("sessionId", sessionId)
-            .put("requestId", UUID.randomUUID().toString())
-            .put("mode", "queue")
-            .put("text", text);
+    JSONObject args = withHost(new JSONObject());
+    put(args, "sessionId", sessionId);
+    put(args, "requestId", UUID.randomUUID().toString());
+    put(args, "mode", "queue");
+    put(args, "text", text);
     call("sessions.send", args);
   }
 
   public void cancel(String sessionId) throws IOException {
-    call("sessions.cancel", withHost(new JSONObject()).put("sessionId", sessionId));
+    JSONObject args = withHost(new JSONObject());
+    put(args, "sessionId", sessionId);
+    call("sessions.cancel", args);
   }
 
   /**
@@ -97,12 +99,11 @@ public final class YunChatClient {
    */
   public Wait wait(String sessionId, int timeoutMs, long afterSeq, int maxMessages)
       throws IOException {
-    JSONObject args =
-        withHost(new JSONObject())
-            .put("sessionId", sessionId)
-            .put("timeoutMs", timeoutMs)
-            .put("afterSeq", afterSeq)
-            .put("maxMessages", maxMessages);
+    JSONObject args = withHost(new JSONObject());
+    put(args, "sessionId", sessionId);
+    put(args, "timeoutMs", timeoutMs);
+    put(args, "afterSeq", afterSeq);
+    put(args, "maxMessages", maxMessages);
     JSONObject value = call("chat.wait", args);
     List<String> pending = new ArrayList<>();
     JSONArray raw = value.optJSONArray("pendingInput");
@@ -121,15 +122,24 @@ public final class YunChatClient {
   /** 向前翻历史：beforeSeq 为排他下界，缺省取最近一页。 */
   public Page events(String sessionId, Integer beforeSeq, Integer throughSeq, int maxMessages)
       throws IOException {
-    JSONObject args =
-        withHost(new JSONObject()).put("sessionId", sessionId).put("maxMessages", maxMessages);
-    if (beforeSeq != null) args.put("beforeSeq", beforeSeq);
-    if (throughSeq != null) args.put("throughSeq", throughSeq);
+    JSONObject args = withHost(new JSONObject());
+    put(args, "sessionId", sessionId);
+    put(args, "maxMessages", maxMessages);
+    if (beforeSeq != null) put(args, "beforeSeq", beforeSeq);
+    if (throughSeq != null) put(args, "throughSeq", throughSeq);
     JSONObject value = call("chat.events", args);
     return new Page(
         value.optLong("cursor", -1),
         value.optBoolean("hasMore", false),
         messages(value.optJSONArray("messages")));
+  }
+
+  private static void put(JSONObject target, String key, Object value) throws IOException {
+    try {
+      target.put(key, value);
+    } catch (Exception failure) {
+      throw new IOException("CHAT_ARGS_INVALID", failure);
+    }
   }
 
   private JSONObject withHost(JSONObject args) throws IOException {
@@ -138,11 +148,8 @@ public final class YunChatClient {
       if (hostInstanceId == null || hostInstanceId.isEmpty())
         throw new IOException("HOST_INSTANCE_REQUIRED");
     }
-    try {
-      return args.put("hostInstanceId", hostInstanceId);
-    } catch (Exception failure) {
-      throw new IOException("CHAT_ARGS_INVALID", failure);
-    }
+    put(args, "hostInstanceId", hostInstanceId);
+    return args;
   }
 
   private static List<Message> messages(JSONArray raw) {

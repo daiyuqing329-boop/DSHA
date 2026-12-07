@@ -17,7 +17,6 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 
 import com.deepseekharness.app.R;
-import com.deepseekharness.app.util.UiText;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -88,7 +87,7 @@ public final class ChatActivity extends Activity {
             long latest = -1;
             try {
               YunChatClient.Page page = opened.events(id, null, null, 60);
-              history.addAll(page.messages);
+              history.addAll(page.messages());
               latest = page.cursor();
             } catch (Exception ignored) {
               // 新会话通常没有历史；失败不影响开聊。
@@ -116,7 +115,7 @@ public final class ChatActivity extends Activity {
           } catch (Exception failure) {
             main.post(
                 () -> {
-                  showError(UiText.text(getString(R.string.yun_chat_error_service)));
+                  showError(getString(R.string.yun_chat_error_service));
                   status.setText(R.string.yun_chat_error_service);
                 });
           }
@@ -152,7 +151,7 @@ public final class ChatActivity extends Activity {
                   sending = false;
                   send.setAlpha(1f);
                   setStatus(false);
-                  showError(UiText.text(getString(R.string.yun_chat_error_failed)));
+                  showError(getString(R.string.yun_chat_error_failed));
                 });
           }
         });
@@ -172,7 +171,7 @@ public final class ChatActivity extends Activity {
             } catch (Exception failure) {
               main.post(
                   () -> {
-                    showError(UiText.text(getString(R.string.yun_chat_error_failed)));
+                    showError(getString(R.string.yun_chat_error_failed));
                     setStatus(false);
                   });
               break;
