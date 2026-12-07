@@ -17,6 +17,7 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 
 import com.deepseekharness.app.R;
+import com.deepseekharness.app.util.UiText;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,7 +74,9 @@ public final class ChatActivity extends Activity {
           }
           return false;
         });
-    status.setText(R.string.yun_chat_status_connecting);
+    input.setHint(UiText.choose("说点什么…", "Say something…"));
+    send.setText(UiText.choose("发送", "Send"));
+    status.setText(UiText.choose("正在连接聊天服务…", "Connecting to the chat service…"));
     start();
   }
 
@@ -115,8 +118,8 @@ public final class ChatActivity extends Activity {
           } catch (Exception failure) {
             main.post(
                 () -> {
-                  showError(getString(R.string.yun_chat_error_service));
-                  status.setText(R.string.yun_chat_error_service);
+                  showError(UiText.choose("聊天服务还没准备好，请返回首页稍等片刻再试。", "The chat service is not ready yet. Go back and try again shortly."));
+                  status.setText(UiText.choose("聊天服务还没准备好，请返回首页稍等片刻再试。", "The chat service is not ready yet. Go back and try again shortly."));
                 });
           }
         });
@@ -151,7 +154,7 @@ public final class ChatActivity extends Activity {
                   sending = false;
                   send.setAlpha(1f);
                   setStatus(false);
-                  showError(getString(R.string.yun_chat_error_failed));
+                  showError(UiText.choose("消息没发出去，请再试一次。", "The message was not sent. Please try again."));
                 });
           }
         });
@@ -171,7 +174,7 @@ public final class ChatActivity extends Activity {
             } catch (Exception failure) {
               main.post(
                   () -> {
-                    showError(getString(R.string.yun_chat_error_failed));
+                    showError(UiText.choose("消息没发出去，请再试一次。", "The message was not sent. Please try again."));
                     setStatus(false);
                   });
               break;
@@ -203,7 +206,8 @@ public final class ChatActivity extends Activity {
   }
 
   private void setStatus(boolean busy) {
-    status.setText(busy ? R.string.yun_chat_status_thinking : R.string.yun_chat_status_ready);
+    status.setText(
+        busy ? UiText.choose("正在回复…", "Replying…") : UiText.choose("在线", "Online"));
   }
 
   private void showError(@Nullable String message) {
